@@ -2,40 +2,41 @@
 <html>
 <head>
 <meta charset="UTF-8">
-<title>Parallel Video Downloader</title>
+<title>Video Downloader</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{width:420px;max-height:580px;overflow-y:auto;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#0d0d0d;color:#e0e0e0}
-header{background:linear-gradient(135deg,#1a1a2e,#16213e);padding:12px 16px;display:flex;align-items:center;gap:8px;border-bottom:1px solid #2a2a4a;position:sticky;top:0;z-index:10}
-header h1{font-size:14px;font-weight:700;color:#7c6af7;flex:1}
-#status-bar{padding:6px 16px;font-size:11px;color:#666;background:#111;border-bottom:1px solid #1a1a1a}
-section{padding:10px 14px}
-h2{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:#7c6af7;margin-bottom:8px;font-weight:700}
-.card{background:#161622;border:1px solid #252540;border-radius:10px;padding:10px;margin-bottom:8px}
-.empty{color:#444;font-size:12px;padding:16px 0;text-align:center;line-height:1.6}
+body{width:420px;max-height:600px;overflow-y:auto;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#0a0a0a;color:#e0e0e0}
+header{background:linear-gradient(135deg,#12122a,#0f1f3a);padding:11px 14px;display:flex;align-items:center;gap:8px;border-bottom:1px solid #1e1e3a;position:sticky;top:0;z-index:10}
+header h1{font-size:14px;font-weight:700;color:#a78bfa;flex:1;letter-spacing:0.3px}
+#status-bar{padding:5px 14px;font-size:11px;color:#555;background:#080808;border-bottom:1px solid #111}
+section{padding:10px 12px}
+h2{font-size:10px;text-transform:uppercase;letter-spacing:1.2px;color:#555;margin-bottom:8px;font-weight:600;display:flex;align-items:center;gap:6px}
+.card{background:#111118;border:1px solid #1e1e30;border-radius:10px;padding:10px;margin-bottom:8px}
+.empty{color:#333;font-size:12px;padding:20px 0;text-align:center;line-height:1.8}
 .btn{font-size:11px;padding:4px 10px;border-radius:5px;border:none;cursor:pointer;font-weight:700}
-.btn-dl{display:block}
-.divider{height:1px;background:#1a1a1a;margin:2px 14px}
-#refresh-btn{background:transparent;border:1px solid #2a2a4a;color:#555;font-size:15px;padding:2px 8px;border-radius:4px;cursor:pointer;line-height:1}
-#refresh-btn:hover{border-color:#7c6af7;color:#7c6af7}
-#download-count{font-size:10px;background:#7c6af7;color:#fff;border-radius:10px;padding:1px 7px;font-weight:700}
-::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:#0d0d0d}::-webkit-scrollbar-thumb{background:#2a2a4a;border-radius:2px}
+.divider{height:1px;background:#111;margin:0 12px}
+#refresh-btn{background:transparent;border:1px solid #1e1e3a;color:#444;font-size:15px;width:28px;height:28px;border-radius:6px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+#refresh-btn:hover{border-color:#7c6af7;color:#a78bfa}
+#dl-count{font-size:9px;background:#7c6af7;color:#fff;border-radius:8px;padding:1px 6px;font-weight:700}
+::-webkit-scrollbar{width:3px}
+::-webkit-scrollbar-track{background:#0a0a0a}
+::-webkit-scrollbar-thumb{background:#1e1e3a;border-radius:2px}
 </style>
 </head>
 <body>
 <header>
-  <span style="font-size:18px">⚡</span>
+  <span style="font-size:20px">⚡</span>
   <h1>Video Downloader</h1>
-  <button id="refresh-btn" title="Refresh">↻</button>
+  <button id="refresh-btn" title="Refresh detected videos">↻</button>
 </header>
-<div id="status-bar">Scanning for videos…</div>
+<div id="status-bar">Ready — browse to a page with video content</div>
 <section>
   <h2>🎬 Detected Videos</h2>
-  <div id="video-list"><div class="empty">No videos detected yet.<br>Browse to a page with video and click ↻</div></div>
+  <div id="video-list"><div class="empty">No videos detected yet.<br>Open a page with a video, press play, then click ↻</div></div>
 </section>
 <div class="divider"></div>
 <section>
-  <h2>⬇ Downloads <span id="download-count" style="display:none"></span></h2>
+  <h2>⬇ Downloads <span id="dl-count" style="display:none"></span></h2>
   <div id="download-list"><div class="empty">No active downloads.</div></div>
 </section>
 <script src="popup.js"></script>
