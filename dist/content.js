@@ -1,79 +1,51 @@
-// Parallel Video Downloader - Content Script
-// Detects video elements on the current page and reports them to the service worker
-
-(function() {
-  'use strict';
-
-  const detectedUrls = new Set();
-  let observer = null;
-  let observationTimer = null;
-
-  function inferVideoType(url, mimeType) {
-    const lowerUrl = url.toLowerCase();
-    const lowerMime = (mimeType || '').toLowerCase();
-    if (lowerMime.includes('mpegurl') || lowerUrl.includes('.m3u8')) return 'hls';
-    if (lowerMime.includes('dash+xml') || lowerUrl.includes('.mpd')) return 'dash';
-    if (lowerMime.includes('video/webm') || lowerUrl.includes('.webm')) return 'webm';
-    if (lowerMime.includes('video/mp4') || lowerUrl.includes('.mp4') || lowerUrl.includes('.m4v')) return 'mp4';
+// PVD Content Script v2 - captures thumbnail, title, duration, dimensions
+(function () {
+  const seen = new Set();
+  function inferType(url, mime) {
+    const u=url.toLowerCase(), m=(mime||'').toLowerCase();
+    if(m.includes('mpegurl')||u.includes('.m3u8')) return 'hls';
+    if(m.includes('dash+xml')||u.includes('.mpd')) return 'dash';
+    if(m.includes('video/webm')||u.includes('.webm')) return 'webm';
+    if(m.includes('video/mp4')||u.includes('.mp4')||u.includes('.m4v')) return 'mp4';
     return null;
   }
-
-  function processSourceUrl(url, mimeType, duration) {
-    if (!url || detectedUrls.has(url)) return;
-    let resolvedUrl;
-    try { resolvedUrl = new URL(url, window.location.href).href; } catch { return; }
-    if (detectedUrls.has(resolvedUrl)) return;
-    const videoType = inferVideoType(resolvedUrl, mimeType);
-    if (!videoType) return;
-    detectedUrls.add(resolvedUrl);
-    const video = {
-      id: `vid_${Date.now().toString(36)}_${Math.random().toString(36).substring(2, 8)}`,
-      tabId: 0,
-      pageUrl: window.location.href,
-      sourceUrl: resolvedUrl,
-      type: videoType,
-      duration: duration,
-      qualities: [],
-      detectedAt: Date.now(),
-      status: 'available'
-    };
-    try {
-      chrome.runtime.sendMessage({ type: 'VIDEO_DETECTED', payload: video });
-      console.log('[Parallel Video Downloader] Detected video:', videoType, resolvedUrl);
-    } catch (e) {}
+  function ogMeta(n){const e=document.querySelector('meta[property="'+n+'"],meta[name="'+n+'"]');return e?e.content:null;}
+  function thumb(el){
+    try{
+      if(!el||!el.videoWidth||el.readyState<2) return ogMeta('og:image')||ogMeta('twitter:image');
+      const c=document.createElement('canvas');
+      c.width=Math.min(el.videoWidth,320);c.height=Math.min(el.videoHeight,180);
+      c.getContext('2d').drawImage(el,0,0,c.width,c.height);
+      return c.toDataURL('image/jpeg',0.75);
+    }catch(e){return ogMeta('og:image')||ogMeta('twitter:image');}
   }
-
-  function processVideoElement(el) {
-    const duration = isFinite(el.duration) && el.duration > 0 ? el.duration : undefined;
-    if (el.src) processSourceUrl(el.src, undefined, duration);
-    if (el.currentSrc && el.currentSrc !== el.src) processSourceUrl(el.currentSrc, undefined, duration);
-    el.querySelectorAll('source').forEach(s => {
-      const src = s.getAttribute('src');
-      if (src) processSourceUrl(src, s.getAttribute('type') || undefined, duration);
-    });
+  function report(el,url,mime){
+    let r;try{r=new URL(url,location.href).href;}catch{return;}
+    if(seen.has(r))return;
+    const t=inferType(r,mime);if(!t)return;
+    seen.add(r);
+    try{chrome.runtime.sendMessage({type:'VIDEO_DETECTED',payload:{
+      id:'vid_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,8),
+      tabId:0,pageUrl:location.href,sourceUrl:r,type:t,
+      duration:el&&isFinite(el.duration)&&el.duration>0?el.duration:null,
+      width:el?el.videoWidth:null,height:el?el.videoHeight:null,
+      thumbnail:thumb(el),
+      title:ogMeta('og:title')||document.title||'Video',
+      site:ogMeta('og:site_name')||location.hostname.replace('www.',''),
+      qualities:[],detectedAt:Date.now(),status:'available'
+    }});}catch(e){}
   }
-
-  function scanDOM() {
-    document.querySelectorAll('video').forEach(v => processVideoElement(v));
+  function scan(el){
+    if(el.src)report(el,el.src);
+    if(el.currentSrc&&el.currentSrc!==el.src)report(el,el.currentSrc);
+    el.querySelectorAll('source').forEach(s=>{const src=s.getAttribute('src');if(src)report(el,src,s.type);});
   }
-
-  function startObservation() {
-    scanDOM();
-    observer = new MutationObserver((mutations) => {
-      for (const m of mutations) {
-        for (const node of m.addedNodes) {
-          if (!(node instanceof HTMLElement)) continue;
-          if (node.tagName === 'VIDEO') processVideoElement(node);
-          node.querySelectorAll('video').forEach(v => processVideoElement(v));
-        }
-      }
-    });
-    observer.observe(document.documentElement, { childList: true, subtree: true });
-    observationTimer = setTimeout(() => {
-      if (observer) { observer.disconnect(); observer = null; }
-    }, 30000);
-  }
-
-  startObservation();
-  console.log('[Parallel Video Downloader] Content script loaded on', window.location.hostname);
+  function scanAll(){document.querySelectorAll('video').forEach(scan);}
+  document.addEventListener('loadedmetadata',e=>{if(e.target.tagName==='VIDEO')scan(e.target);},true);
+  document.addEventListener('play',e=>{if(e.target.tagName==='VIDEO')setTimeout(()=>scan(e.target),500);},true);
+  const obs=new MutationObserver(scanAll);
+  obs.observe(document.documentElement,{childList:true,subtree:true});
+  setTimeout(()=>obs.disconnect(),30000);
+  scanAll();
+  console.log('[PVD] content v2 loaded');
 })();

@@ -1,62 +1,43 @@
 <!DOCTYPE html>
 <html>
 <head>
-  <meta charset="UTF-8">
-  <title>Parallel Video Downloader</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { width: 380px; min-height: 200px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #0f0f0f; color: #e0e0e0; }
-    header { background: linear-gradient(135deg, #1a1a2e, #16213e); padding: 14px 16px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid #2a2a4a; }
-    header h1 { font-size: 15px; font-weight: 600; color: #7c6af7; }
-    header span { font-size: 18px; }
-    #status-bar { padding: 8px 16px; font-size: 11px; color: #888; background: #1a1a1a; border-bottom: 1px solid #222; }
-    #videos-section, #downloads-section { padding: 10px 16px; }
-    h2 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.8px; color: #7c6af7; margin-bottom: 8px; font-weight: 600; }
-    .empty { color: #555; font-size: 12px; padding: 8px 0; font-style: italic; }
-    .video-card { background: #1e1e2e; border: 1px solid #2a2a4a; border-radius: 8px; padding: 10px 12px; margin-bottom: 8px; }
-    .video-url { font-size: 11px; color: #aaa; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 260px; margin-bottom: 6px; }
-    .video-type { display: inline-block; font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 3px; text-transform: uppercase; }
-    .type-mp4 { background: #1a472a; color: #4ade80; }
-    .type-hls { background: #1e3a5f; color: #60a5fa; }
-    .type-dash { background: #3b1e5f; color: #c084fc; }
-    .type-webm { background: #3d2b00; color: #fb923c; }
-    .btn { font-size: 11px; padding: 5px 12px; border-radius: 5px; border: none; cursor: pointer; font-weight: 600; margin-top: 6px; }
-    .btn-primary { background: #7c6af7; color: white; }
-    .btn-primary:hover { background: #6a58e0; }
-    .btn-danger { background: #7f1d1d; color: #fca5a5; }
-    .btn-pause { background: #3b2f00; color: #fcd34d; }
-    .download-card { background: #1e1e2e; border: 1px solid #2a2a4a; border-radius: 8px; padding: 10px 12px; margin-bottom: 8px; }
-    .download-url { font-size: 11px; color: #aaa; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 250px; margin-bottom: 6px; }
-    .status-badge { display: inline-block; font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 3px; }
-    .status-downloading { background: #1e3a5f; color: #60a5fa; }
-    .status-paused { background: #3b2f00; color: #fcd34d; }
-    .status-completed { background: #1a472a; color: #4ade80; }
-    .status-failed { background: #7f1d1d; color: #fca5a5; }
-    .btn-row { display: flex; gap: 6px; margin-top: 6px; }
-    #refresh-btn { position: absolute; top: 12px; right: 14px; background: transparent; border: 1px solid #333; color: #888; font-size: 14px; padding: 3px 7px; border-radius: 4px; cursor: pointer; }
-    #refresh-btn:hover { border-color: #7c6af7; color: #7c6af7; }
-    .header-wrap { position: relative; }
-    .divider { height: 1px; background: #222; margin: 4px 0; }
-  </style>
+<meta charset="UTF-8">
+<title>Parallel Video Downloader</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:420px;max-height:580px;overflow-y:auto;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#0d0d0d;color:#e0e0e0}
+header{background:linear-gradient(135deg,#1a1a2e,#16213e);padding:12px 16px;display:flex;align-items:center;gap:8px;border-bottom:1px solid #2a2a4a;position:sticky;top:0;z-index:10}
+header h1{font-size:14px;font-weight:700;color:#7c6af7;flex:1}
+#status-bar{padding:6px 16px;font-size:11px;color:#666;background:#111;border-bottom:1px solid #1a1a1a}
+section{padding:10px 14px}
+h2{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:#7c6af7;margin-bottom:8px;font-weight:700}
+.card{background:#161622;border:1px solid #252540;border-radius:10px;padding:10px;margin-bottom:8px}
+.empty{color:#444;font-size:12px;padding:16px 0;text-align:center;line-height:1.6}
+.btn{font-size:11px;padding:4px 10px;border-radius:5px;border:none;cursor:pointer;font-weight:700}
+.btn-dl{display:block}
+.divider{height:1px;background:#1a1a1a;margin:2px 14px}
+#refresh-btn{background:transparent;border:1px solid #2a2a4a;color:#555;font-size:15px;padding:2px 8px;border-radius:4px;cursor:pointer;line-height:1}
+#refresh-btn:hover{border-color:#7c6af7;color:#7c6af7}
+#download-count{font-size:10px;background:#7c6af7;color:#fff;border-radius:10px;padding:1px 7px;font-weight:700}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:#0d0d0d}::-webkit-scrollbar-thumb{background:#2a2a4a;border-radius:2px}
+</style>
 </head>
 <body>
-<div class="header-wrap">
-  <header>
-    <span>⚡</span>
-    <h1>Parallel Video Downloader</h1>
-  </header>
+<header>
+  <span style="font-size:18px">⚡</span>
+  <h1>Video Downloader</h1>
   <button id="refresh-btn" title="Refresh">↻</button>
-</div>
-<div id="status-bar">Scanning for videos...</div>
-<div id="videos-section">
-  <h2>Detected Videos</h2>
-  <div id="video-list"><div class="empty">No videos detected yet. Browse a page with video content.</div></div>
-</div>
+</header>
+<div id="status-bar">Scanning for videos…</div>
+<section>
+  <h2>🎬 Detected Videos</h2>
+  <div id="video-list"><div class="empty">No videos detected yet.<br>Browse to a page with video and click ↻</div></div>
+</section>
 <div class="divider"></div>
-<div id="downloads-section">
-  <h2>Active Downloads</h2>
+<section>
+  <h2>⬇ Downloads <span id="download-count" style="display:none"></span></h2>
   <div id="download-list"><div class="empty">No active downloads.</div></div>
-</div>
+</section>
 <script src="popup.js"></script>
 </body>
 </html>
